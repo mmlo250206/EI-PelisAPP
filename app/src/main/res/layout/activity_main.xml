@@ -128,6 +128,22 @@
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
+            <!-- BOTÓN PARA INICIAR SESIÓN CON GITHUB (FIREBASE) -->
+            <TextView
+                android:id="@+id/btnGithub"
+                android:layout_width="45dp"
+                android:layout_height="45dp"
+                android:layout_marginStart="25dp"
+                android:background="@drawable/bg_social"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Iniciar sesión con GitHub"
+                android:gravity="center"
+                android:text="GH"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:layout_width="45dp"
                 android:layout_height="45dp"

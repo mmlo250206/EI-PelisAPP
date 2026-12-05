@@ -73,6 +73,12 @@ class MainActivity : AppCompatActivity() {
             iniciarSesionTwitter()
         }
 
+        //INICIAR SESION CON GITHUB
+        val btnGithub = findViewById<TextView>(R.id.btnGithub)
+        btnGithub.setOnClickListener {
+            iniciarSesionGithub()
+        }
+
         val tvCrearCuenta = findViewById<TextView>(R.id.tvCrearCuenta)
         //crear evento para ir a otra pantalla
         tvCrearCuenta.setOnClickListener {
@@ -188,6 +194,44 @@ class MainActivity : AppCompatActivity() {
     // 8. MÉTODO PARA MOSTRAR EL ERROR DE TWITTER
     private fun errorTwitter(e: Exception) {
         Toast.makeText(this, "Error al iniciar con Twitter: ${e.message}", Toast.LENGTH_LONG).show()
+    }
+
+    // 9. MÉTODO PARA INICIAR SESIÓN CON GITHUB
+    private fun iniciarSesionGithub() {
+
+        // Proveedor de GitHub en Firebase (pide permiso para leer el correo)
+        val proveedorGithub = OAuthProvider.newBuilder("github.com")
+        proveedorGithub.setScopes(listOf("user:email"))
+
+        val pendiente = auth.pendingAuthResult
+
+        if (pendiente != null) {
+            pendiente
+                .addOnSuccessListener { entrarConGithub() }
+                .addOnFailureListener { e -> errorGithub(e) }
+        } else {
+            // Abre la página de GitHub para que el usuario inicie sesión
+            auth.startActivityForSignInWithProvider(this, proveedorGithub.build())
+                .addOnSuccessListener { entrarConGithub() }
+                .addOnFailureListener { e -> errorGithub(e) }
+        }
+    }
+
+    // 10. MÉTODO PARA ENTRAR A HOME DESPUÉS DE GITHUB
+    private fun entrarConGithub() {
+        val usuario = auth.currentUser
+        val nombre = usuario?.displayName ?: usuario?.email ?: "usuario de GitHub"
+
+        Toast.makeText(this, "Bienvenido $nombre", Toast.LENGTH_SHORT).show()
+
+        val intent = Intent(this, HomeActivity::class.java)
+        startActivity(intent)
+        finish()
+    }
+
+    // 11. MÉTODO PARA MOSTRAR EL ERROR DE GITHUB
+    private fun errorGithub(e: Exception) {
+        Toast.makeText(this, "Error al iniciar con GitHub: ${e.message}", Toast.LENGTH_LONG).show()
     }
 
     // MÉTODO PARA MANTENER LAS SESIONES ACTIVAS

@@ -35,6 +35,17 @@
             android:textColor="#FFFFFF"
             android:textSize="15sp"/>
 
+        <!-- TEXTO DEL SENSOR DE LUZ (MUESTRA LOS LUX Y EL MODO ACTUAL) -->
+        <TextView
+            android:id="@+id/tvSensorLuz"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="15dp"
+            android:layout_marginTop="5dp"
+            android:text="Luz: -- lx | Modo: Normal"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"/>
+
         <!-- SECCIÓN 1: ACCIÓN -->
         <TextView
             android:id="@+id/tvGeneroAccion"

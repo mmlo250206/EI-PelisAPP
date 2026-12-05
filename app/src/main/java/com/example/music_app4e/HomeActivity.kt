@@ -1,7 +1,13 @@
 package com.example.music_app4e
 
 import android.content.Intent
+import android.graphics.Color
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -23,7 +29,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : AppCompatActivity(), SensorEventListener {
 
     private lateinit var tvEstado : TextView
     private lateinit var contenedorAccion : LinearLayout
@@ -33,6 +39,12 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var auth : FirebaseAuth
     private lateinit var credentialManager : CredentialManager
+
+    // ATRIBUTOS PARA EL SENSOR DE LUZ
+    private lateinit var layoutHome : View
+    private lateinit var tvSensorLuz : TextView
+    private lateinit var sensorManager : SensorManager
+    private var sensorLuz : Sensor? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,6 +74,79 @@ class HomeActivity : AppCompatActivity() {
 
         menuNavegacion()
 
+        // SENSOR DE LUZ
+        layoutHome = findViewById(R.id.main)
+        tvSensorLuz = findViewById(R.id.tvSensorLuz)
+
+        // Indicar que el sensor ocupará los servicios del sistema
+        sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+
+        // Hacer uso del sensor de luz
+        sensorLuz = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
+
+        // Verificar si el sensor de luz está disponible
+        if(sensorLuz == null){
+            tvSensorLuz.text = "No hay sensor de luz :("
+        }
+
+    }
+
+    // MÉTODO PARA VER LOS CAMBIOS EN EL SENSOR
+    override fun onSensorChanged(event: SensorEvent?) {
+
+        // Validar que el sensor sea el de luz
+        if(event?.sensor?.type == Sensor.TYPE_LIGHT){
+
+            // Variable para guardar la luz ambiental
+            val luz = event.values[0]
+
+            // Menos de 50 lx = modo oscuro, más de 500 lx = modo normal
+            // Entre 50 y 500 lx se conserva el modo que ya estaba activo
+            if(luz < 50){
+                modoOscuro()
+            }else if(luz > 500){
+                modoNormal()
+            }
+
+            tvSensorLuz.text = "Luz: $luz lx | Modo: ${if (modoOscuroActivo) "Oscuro" else "Normal"}"
+
+        }
+
+    }
+
+    private var modoOscuroActivo = false
+
+    // FONDO NEGRO (MODO OSCURO)
+    private fun modoOscuro(){
+        modoOscuroActivo = true
+        layoutHome.setBackgroundColor(Color.BLACK)
+    }
+
+    // FONDO ROJO ORIGINAL DE LA APP (MODO NORMAL)
+    private fun modoNormal(){
+        modoOscuroActivo = false
+        layoutHome.setBackgroundResource(R.drawable.bg_home_rojo)
+    }
+
+    // MÉTODO OBLIGATORIO DE LA INTERFAZ (NO SE USA)
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+
+    }
+
+    // MÉTODO PARA ENCENDER EL SENSOR
+    override fun onResume() {
+        super.onResume()
+
+        sensorLuz?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
+        }
+
+    }
+
+    // MÉTODO PARA APAGAR EL SENSOR
+    override fun onPause() {
+        super.onPause()
+        sensorManager.unregisterListener(this)
     }
 
     //METODO PARA OBTENER LA RESPUESTA DEL API

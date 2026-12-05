@@ -112,13 +112,18 @@
                 android:contentDescription="Iniciar sesión con Google"
                 android:src="@drawable/google_logo" />
 
+            <!-- BOTÓN PARA INICIAR SESIÓN CON TWITTER / X (FIREBASE) -->
             <TextView
+                android:id="@+id/btnTwitter"
                 android:layout_width="45dp"
                 android:layout_height="45dp"
                 android:layout_marginStart="25dp"
                 android:background="@drawable/bg_social"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Iniciar sesión con Twitter"
                 android:gravity="center"
-                android:text="f"
+                android:text="X"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold" />

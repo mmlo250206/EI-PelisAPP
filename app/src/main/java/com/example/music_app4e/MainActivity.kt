@@ -20,6 +20,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthProvider
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
@@ -64,6 +65,12 @@ class MainActivity : AppCompatActivity() {
         //INICIAR SESION CON GOOGLE
         btnGoogle.setOnClickListener {
             iniciarSesionGoogle()
+        }
+
+        //INICIAR SESION CON TWITTER
+        val btnTwitter = findViewById<TextView>(R.id.btnTwitter)
+        btnTwitter.setOnClickListener {
+            iniciarSesionTwitter()
         }
 
         val tvCrearCuenta = findViewById<TextView>(R.id.tvCrearCuenta)
@@ -143,6 +150,44 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this@MainActivity, "Error en las credenciales del usuario", Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    // 6. MÉTODO PARA INICIAR SESIÓN CON TWITTER (X)
+    private fun iniciarSesionTwitter() {
+
+        // Proveedor de Twitter en Firebase
+        val proveedorTwitter = OAuthProvider.newBuilder("twitter.com")
+        proveedorTwitter.addCustomParameter("lang", "es")
+
+        // Revisar si ya hay un inicio de sesión pendiente (por ejemplo, si la app se cerró)
+        val pendiente = auth.pendingAuthResult
+
+        if (pendiente != null) {
+            pendiente
+                .addOnSuccessListener { entrarConTwitter() }
+                .addOnFailureListener { e -> errorTwitter(e) }
+        } else {
+            // Abre la página de Twitter para que el usuario inicie sesión
+            auth.startActivityForSignInWithProvider(this, proveedorTwitter.build())
+                .addOnSuccessListener { entrarConTwitter() }
+                .addOnFailureListener { e -> errorTwitter(e) }
+        }
+    }
+
+    // 7. MÉTODO PARA ENTRAR A HOME DESPUÉS DE TWITTER
+    private fun entrarConTwitter() {
+        val usuario = auth.currentUser
+
+        Toast.makeText(this, "Bienvenido ${usuario?.displayName}", Toast.LENGTH_SHORT).show()
+
+        val intent = Intent(this, HomeActivity::class.java)
+        startActivity(intent)
+        finish()
+    }
+
+    // 8. MÉTODO PARA MOSTRAR EL ERROR DE TWITTER
+    private fun errorTwitter(e: Exception) {
+        Toast.makeText(this, "Error al iniciar con Twitter: ${e.message}", Toast.LENGTH_LONG).show()
     }
 
     // MÉTODO PARA MANTENER LAS SESIONES ACTIVAS
